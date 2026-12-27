@@ -240,7 +240,7 @@ def main() -> None:
         if entry.implementation_status:
             item["notes"].append(f"`{path.name}`：{entry.implementation_status}")
 
-    for path in sorted(p for p in TEMPLATES.rglob("*") if p.suffix.lower() in EXTENSIONS):
+    for path in sorted(p for p in TEMPLATES.rglob("*") if p.is_file() and p.suffix.lower() in EXTENSIONS):
         identified, _ = old_index.identify(path)
         if not identified:
             continue  # Generic templates and the existing candidate list remain separate.
@@ -254,7 +254,8 @@ def main() -> None:
         if category:
             item["topics"].append((category, topic))
         else:
-            item["topics"].append((LEGACY_TOPICS.get(parts[1], "历史模板区"), topic))
+            legacy_folder = parts[1] if len(parts) > 2 else ""
+            item["topics"].append((LEGACY_TOPICS.get(legacy_folder, "历史模板区"), topic))
 
     grouped = collections.defaultdict(list)
     evidence_counts = collections.Counter()

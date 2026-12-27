@@ -188,7 +188,8 @@ def identify(path: Path) -> tuple[tuple[str, str] | None, str | None]:
         return None, SOURCE_REVIEW_EXCEPTIONS[rel]
     data = path.read_bytes()
     found: dict[str, tuple[str, int]] = {}
-    for source in urls(data):
+    sources = urls(data)
+    for source in sources:
         result = parse_problem_url(source)
         if result:
             problem, link, priority = result
@@ -211,7 +212,7 @@ def identify(path: Path) -> tuple[tuple[str, str] | None, str | None]:
     comment_id = comment_problem_id(data)
     if comment_id:
         return (comment_id, "https://www.luogu.com.cn/problem/" + comment_id), None
-    if urls(data):
+    if sources:
         return None, "已有 URL，但无法可靠提取原 OJ 题号。"
     return None, None
 
@@ -259,7 +260,8 @@ def archive_index() -> tuple[dict[str, list[Path]], dict[str, list[Path]]]:
 
 
 def main() -> None:
-    code = sorted(path for path in TEMPLATES.rglob("*") if path.suffix.lower() in CODE_EXTS)
+    code = sorted(path for path in TEMPLATES.rglob("*")
+                  if path.suffix.lower() in CODE_EXTS and path.is_file())
     groups: dict[tuple[str, str], dict[str, dict]] = collections.defaultdict(dict)
     unresolved = 0
     source_files = 0
